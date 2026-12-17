@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miriade ✨</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #e1bee7 100%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px; color: #4a148c;
+  }
+  #app {
+    width: 100%; max-width: 950px; background: #fff;
+    border-radius: 24px; box-shadow: 0 20px 60px rgba(106,27,154,0.25);
+    overflow: hidden; min-height: 620px;
+  }
+  .screen { display: none; padding: 28px 32px 32px; }
+  .screen.active { display: block; }
+  h1 {
+    font-size: 56px; color: #6a1b9a; text-align: center; margin: 20px 0 4px;
+    font-family: Georgia, serif; letter-spacing: 2px;
+  }
+  h2 { color: #6a1b9a; font-size: 22px; }
+  h3 { color: #6a1b9a; font-size: 16px; margin-bottom: 12px; }
+  .subtitle { text-align: center; color: #ab47bc; margin-bottom: 36px; font-style: italic; }
+  button {
+    cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 600;
+    border: none; border-radius: 12px; padding: 12px 22px; background: #ec407a;
+    color: #fff; transition: transform .1s, background .2s, box-shadow .2s;
+  }
+  button:hover { background: #d81b60; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(236,64,122,.4); }
+  button:active { transform: translateY(0); }
+  button.secondary { background: #f3e5f5; color: #6a1b9a; }
+  button.secondary:hover { background: #e1bee7; box-shadow: 0 4px 12px rgba(106,27,154,.15); }
+  .menu-buttons { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto; }
+  .header-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #f3e5f5;
+  }
+  .editor-body { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { background: #f3e5f5; color: #6a1b9a; padding: 8px 16px; font-size: 14px; border-radius: 10px; }
+  .tab.active { background: #ec407a; color: #fff; }
+  .control-group { margin-bottom: 18px; }
+  .control-group > label {
+    display: block; font-weight: 700; color: #6a1b9a; margin-bottom: 8px;
+    font-size: 13px; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .options { display: flex; gap: 8px; flex-wrap: wrap; }
+  .option { background: #f3e5f5; color: #6a1b9a; padding: 8px 14px; font-size: 13px; border-radius: 10px; }
+  .option.selected { background: #ec407a; color: #fff; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatch {
+    width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15); padding: 0; cursor: pointer;
+    transition: transform .15s;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.selected { border: 3px solid #ec407a; transform: scale(1.18); box-shadow: 0 4px 10px rgba(236,64,122,.5); }
+  .preview-card {
+    display: flex; flex-direction: column; align-items: center; background: #fce4ec;
+    border-radius: 20px; padding: 16px;
+  }
+  .preview-card svg { width: 100%; max-width: 260px; height: auto; }
+  .name-input {
+    width: 100%; max-width: 260px; padding: 10px; border: 2px solid #f8bbd0;
+    border-radius: 12px; margin-top: 12px; font-size: 15px; text-align: center;
+    font-family: inherit; color: #6a1b9a; font-weight: 600;
+  }
+  .name-input:focus { outline: none; border-color: #ec407a; }
+  .worlds { display: grid; gap: 16px; }
+  .world { background: #f3e5f5; border-radius: 16px; padding: 16px 20px; }
+  .world h3 { margin-bottom: 10px; font-size: 17px; }
+  .sublevels { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sublevel {
+    flex: 1; min-width: 150px; background: #fff; border-radius: 12px; padding: 12px 14px;
+    text-align: left; cursor: pointer; transition: all .15s; border: 2px solid transparent;
+  }
+  .sublevel:hover { border-color: #ec407a; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(236,64,122,.2); }
+  .sublevel .lvl-name { font-weight: 700; color: #6a1b9a; font-size: 14px; display: block; margin-bottom: 4px; }
+  .sublevel .lvl-status { font-size: 12px; color: #ab47bc; }
+  .sublevel.done { background: #c8e6c9; border-color: #66bb6a; }
+  .sublevel.done .lvl-status { color: #2e7d32; }
+  .play-body { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .play-character { background: #fce4ec; border-radius: 20px; padding: 16px; display: flex; justify-content: center; }
+  .play-character svg { width: 100%; max-width: 260px; height: auto; }
+  .objective {
+    padding: 12px 14px; background: #f3e5f5; border-radius: 12px; margin-bottom: 8px;
+    font-size: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .objective.done { background: #c8e6c9; color: #2e7d32; font-weight: 600; }
+  .success {
+    background: linear-gradient(135deg, #c8e6c9, #a5d6a7); padding: 20px;
+    border-radius: 14px; text-align: center; font-size: 18px; font-weight: 800;
+    color: #2e7d32; margin-top: 16px; animation: pop .4s ease;
+  }
+  @keyframes pop { 0% { transform: scale(.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .char-list { display: grid; gap: 12px; }
+  .char-card {
+    display: flex; align-items: center; gap: 16px; background: #f3e5f5;
+    border-radius: 14px; padding: 12px 16px;
+  }
+  .char-card svg { width: 60px; height: 90px; background: #fff; border-radius: 8px; }
+  .char-card .char-info { flex: 1; }
+  .char-card .char-name { font-weight: 700; font-size: 16px; color: #6a1b9a; }
+  .char-card .char-desc { font-size: 12px; color: #ab47bc; }
+  .hint { font-size: 13px; color: #ab47bc; font-style: italic; margin-top: 8px; }
+  @media (max-width: 700px) {
+    .editor-body, .play-body { grid-template-columns: 1fr; }
+    h1 { font-size: 40px; }
+    .screen { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ============================================================
+// MIRIADE - Gioco di moda, trucco e livelli
+// ============================================================
+
+// ---------- COSTANTI ----------
+const SKIN_TONES = [
+  { name: 'Chiarissima', value: '#fbe5d6' },
+  { name: 'Chiara', value: '#f5d0b8' },
+  { name: 'Media', value: '#e0b090' },
+  { name: 'Olivastra', value: '#c69070' },
+  { name: 'Scura', value: '#8d5524' },
+  { name: 'Marrone', value: '#5c3317' },
+];
+const HAIR_COLORS = [
+  { name: 'Nero', value: '#1a1a1a' },
+  { name: 'Castano', value: '#3b2415' },
+  { name: 'Biondo', value: '#d4a253' },
+  { name: 'Rosso', value: '#a03020' },
+  { name: 'Rosa', value: '#ff8fab' },
+  { name: 'Blu', value: '#3b5998' },
+  { name: 'Verde', value: '#3a9a5b' },
+  { name: 'Viola', value: '#8e44ad' },
+];
+const EYE_COLORS = [
+  { name: 'Marrone', value: '#5c3317' },
+  { name: 'Azzurro', value: '#4a90d9' },
+  { name: 'Verde', value: '#3a9a5b' },
+  { name: 'Nocciola', value: '#8d6e3c' },
+  { name: 'Viola', value: '#8e44ad' },
+  { name: 'Grigio', value: '#888888' },
+];
+const LIP_COLORS = [
+  { name: 'Rosso', value: '#d6336c' },
+  { name: 'Rosa', value: '#ff8fab' },
+  { name: 'Nude', value: '#c68b7a' },
+  { name: 'Viola', value: '#8e44ad' },
+  { name: 'Nero', value: '#2d2d2d' },
+  { name: 'Arancio', value: '#ff6b35' },
+];
+const EYESHADOW_COLORS = [
+  { name: 'Rosa', value: '#ff6b9d' },
+  { name: 'Blu', value: '#4a90d9' },
+  { name: 'Viola', value: '#8e44ad' },
+  { name: 'Verde', value: '#3a9a5b' },
+  { name: 'Oro', value: '#d4a253' },
+];
+const CLOTHING_COLORS = [
+  { name: 'Rosa', value: '#ff6b9d' },
+  { name: 'Rosso', value: '#d6336c' },
+  { name: 'Blu', value: '#3b5998' },
+  { name: 'Verde', value: '#3a9a5b' },
+  { name: 'Viola', value: '#8e44ad' },
+  { name: 'Giallo', value: '#f4c542' },
+  { name: 'Nero', value: '#2d2d2d' },
+  { name: 'Bianco', value: '#ffffff' },
+  { name: 'Grigio', value: '#888888' },
+];
+
+// Dimensioni corpo per genere
+const GENDER_DIMS = {
+  f: { sl: 140, sr: 260, wl: 160, wr: 240, hl: 120, hr: 280 },
+  m: { sl: 115, sr: 285, wl: 145, wr: 255, hl: 145, hr: 255 },
+  n: { sl: 128, sr: 272, wl: 152, wr: 248, hl: 130, hr: 270 },
+};
+
+// Livelli: 3 mondi x 2 sotto-livelli = 6 livelli
+const LEVELS = [
+  { id: '1-1', world: 1, worldName: 'Primo trucco', name: 'Prime labbra',
+    objectives: [
+      { key: 'lipColor', value: '#d6336c', label: 'Labbra rosse' },
+      { key: 'blush', value: true, label: 'Un tocco di blush' },
+    ] },
+  { id: '1-2', world: 1, worldName: 'Primo trucco', name: 'Occhi da star',
+    objectives: [
+      { key: 'eyeColor', value: '#4a90d9', label: 'Occhi azzurri' },
+      { key: 'eyeshadow', value: true, label: 'Ombretto' },
+    ] },
+  { id: '2-1', world: 2, worldName: 'Quotidiano', name: 'Casual chic',
+    objectives: [
+      { key: 'top', value: 'tshirt', label: 'T-shirt' },
+      { key: 'bottom', value: 'pants', label: 'Pantaloni' },
+    ] },
+  { id: '2-2', world: 2, worldName: 'Quotidiano', name: 'Serata elegante',
+    objectives: [
+      { key: 'top', value: 'dress', label: 'Vestito' },
+      { key: 'accessories', value: 'earrings', label: 'Orecchini' },
+    ] },
+  { id: '3-1', world: 3, worldName: 'Fantasy', name: 'Elfa',
+    objectives: [
+      { key: 'hairColor', value: '#ff8fab', label: 'Capelli rosa' },
+      { key: 'hairStyle', value: 'long', label: 'Capelli lunghi' },
+    ] },
+  { id: '3-2', world: 3, worldName: 'Fantasy', name: 'Regina',
+    objectives: [
+      { key: 'top', value: 'dress', label: 'Abito' },
+      { key: 'accessories', value: 'necklace', label: 'Collana' },
+    ] },
+];
+
+// ---------- STATO GLOBALE ----------
+const STORAGE_KEY = 'miriade_data';
+
+const DEFAULT_STATE = {
+  gender: 'f', skin: '#f5d0b8',
+  hairStyle: 'long', hairColor: '#3b2415',
+  eyeStyle: 'round', eyeColor: '#4a90d9',
+  lips: true, lipColor: '#d6336c',
+  blush: false, eyeshadow: false, eyeshadowColor: '#ff6b9d',
+  top: 'tshirt', topColor: '#ff6b9d',
+  bottom: 'pants', bottomColor: '#3b5998',
+  accessories: [],
+  name: 'Nuovo',
+  id: null,
+};
+
+let state = { ...DEFAULT_STATE, accessories: [] };
+let currentTab = 'corpo';
+let activeLevel = null;
+
+// ---------- PERSISTENZA ----------
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    if (!data) return { characters: [], progress: {} };
+    return { characters: data.characters || [], progress: data.progress || {} };
+  } catch (e) {
+    return { characters: [], progress: {} };
+  }
+}
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// ---------- SVG: CORPO ----------
+function torsoPath(g) {
+  const d = GENDER_DIMS[g];
+  const { sl, sr, wl, wr, hl, hr } = d;
+  return `M 180,240
+          L ${sl},250
+          Q ${(sl + wl) / 2 + 5},295 ${wl},340
+          Q ${(wl + hl) / 2 - 10},370 ${hl},400
+          L ${hr},400
+          Q ${(hr + wr) / 2 + 10},370 ${wr},340
+          Q ${(wr + sr) / 2 - 5},295 ${sr},250
+          L 220,240 Z`;
+}
+
+function legsPoints(g) {
+  const d = GENDER_DIMS[g];
+  const hipHalf = (d.hr - d.hl) / 2;
+  const innerGap = 8;
+  const legHipWidth = hipHalf - innerGap;
+  const ankleWidth = legHipWidth * 0.7;
+  const lHO = d.hl;
+  const lHI = d.hl + legHipWidth;
+  const rHI = d.hr - legHipWidth;
+  const rHO = d.hr;
+  const lAO = d.hl + legHipWidth * 0.15;
+  const lAI = lAO + ankleWidth;
+  const rAI = d.hr - legHipWidth * 0.15 - ankleWidth;
+  const rAO = d.hr - legHipWidth * 0.15;
+  return {
+    left: `M ${lHO},400 L ${lHI},400 L ${lAI},580 L ${lAO},580 Z`,
+    right: `M ${rHI},400 L ${rHO},400 L ${rAO},580 L ${rAI},580 Z`,
+    lHO, lHI, rHI, rHO, lAO, lAI, rAI, rAO,
+  };
+}
+
+function eyesSVG(style, color) {
+  const eye = (cx, cy) => {
+    if (style === 'round') {
+      return `<circle cx="${cx}" cy="${cy}" r="10" fill="white"/>
+              <circle cx="${cx}" cy="${cy}" r="6" fill="${color}"/>
+              <circle cx="${cx}" cy="${cy}" r="3" fill="black"/>`;
+    } else if (style === 'almond') {
+      return `<ellipse cx="${cx}" cy="${cy}" rx="13" ry="8" fill="white"/>
+              <ellipse cx="${cx}" cy="${cy}" rx="8" ry="6" fill="${color}"/>
+              <circle cx="${cx}" cy="${cy}" r="3" fill="black"/>`;
+    } else if (style === 'cat') {
+      return `<path d="M ${cx - 13},${cy} Q ${cx},${cy - 11} ${cx + 13},${cy - 1} L ${cx + 15},${cy - 6} L ${cx + 13},${cy} Q ${cx},${cy + 8} ${cx - 13},${cy} Z" fill="white"/>
+              <ellipse cx="${cx + 1}" cy="${cy - 1}" rx="7" ry="5" fill="${color}"/>
+              <circle cx="${cx + 1}" cy="${cy - 1}" r="2.5" fill="black"/>`;
+    }
+    return '';
+  };
+  return eye(175, 130) + eye(225, 130);
+}
+
+function characterSVG(st) {
+  const d = GENDER_DIMS[st.gender];
+  const legs = legsPoints(st.gender);
+  const armW = st.gender === 'm' ? 30 : 24;
+
+  let s = `<svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">`;
+
+  // Capelli dietro
+  if (st.hairStyle === 'long' || st.hairStyle === 'medium') {
+    const len = st.hairStyle === 'long' ? 380 : 290;
+    s += `<path d="M 148,150 Q 100,${(150 + len) / 2} 120,${len} L 280,${len} Q 300,${(150 + len) / 2} 252,150 Z" fill="${st.hairColor}"/>`;
+  } else if (st.hairStyle === 'curly') {
+    s += `<circle cx="200" cy="120" r="95" fill="${st.hairColor}"/>`;
+  }
+
+  // Gambe (skin)
+  s += `<path d="${legs.left}" fill="${st.skin}"/>`;
+  s += `<path d="${legs.right}" fill="${st.skin}"/>`;
+
+  // Braccia (skin, stroke)
+  s += `<path d="M ${d.sl + 10},255 L ${d.sl - 5},430" stroke="${st.skin}" stroke-width="${armW}" stroke-linecap="round" fill="none"/>`;
+  s += `<path d="M ${d.sr - 10},255 L ${d.sr + 5},430" stroke="${st.skin}" stroke-width="${armW}" stroke-linecap="round" fill="none"/>`;
+
+  // Torso
+  s += `<path d="${torsoPath(st.gender)}" fill="${st.skin}"/>`;
+
+  // Collo
+  s += `<rect x="180" y="190" width="40" height="55" fill="${st.skin}"/>`;
+
+  // Orecchie
+  s += `<ellipse cx="145" cy="140" rx="10" ry="15" fill="${st.skin}"/>`;
+  s += `<ellipse cx="255" cy="140" rx="10" ry="15" fill="${st.skin}"/>`;
+
+  // Testa
+  s += `<ellipse cx="200" cy="130" rx="55" ry="65" fill="${st.skin}"/>`;
+
+  // Ombretto
+  if (st.eyeshadow) {
+    s += `<ellipse cx="175" cy="122" rx="14" ry="8" fill="${st.eyeshadowColor}" opacity="0.6"/>`;
+    s += `<ellipse cx="225" cy="122" rx="14" ry="8" fill="${st.eyeshadowColor}" opacity="0.6"/>`;
+  }
+
+  // Occhi
+  s += eyesSVG(st.eyeStyle, st.eyeColor);
+
+  // Sopracciglia
+  s += `<path d="M 162,112 Q 175,105 190,110" stroke="${st.hairColor}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M 210,110 Q 225,105 238,112" stroke="${st.hairColor}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+
+  // Blush
+  if (st.blush) {
+    s += `<circle cx="152" cy="160" r="13" fill="pink" opacity="0.55"/>`;
+    s += `<circle cx="248" cy="160" r="13" fill="pink" opacity="0.55"/>`;
+  }
+
+  // Naso
+  s += `<path d="M 200,140 Q 195,155 200,158" stroke="rgba(0,0,0,0.15)" stroke-width="2" fill="none"/>`;
+
+  // Labbra
+  if (st.lips) {
+    s += `<path d="M 185,175 Q 195,167 200,170 Q 205,167 215,175 Q 205,185 200,183 Q 195,185 185,175 Z" fill="${st.lipColor}"/>`;
+  } else {
+    s += `<path d="M 185,175 Q 200,180 215,175" stroke="rgba(0,0,0,0.25)" stroke-width="2" fill="none"/>`;
+  }
+
+  // Capelli davanti
+  if (st.hairStyle === 'short') {
+    s += `<path d="M 145,140 Q 145,75 200,70 Q 255,75 255,140 Q 235,105 200,105 Q 165,105 145,140 Z" fill="${st.hairColor}"/>`;
+  } else if (st.hairStyle === 'long' || st.hairStyle === 'medium') {
+    s += `<path d="M 145,150 Q 150,75 200,70 Q 250,75 255,150 Q 235,115 200,110 Q 165,115 145,150 Z" fill="${st.hairColor}"/>`;
+  } else if (st.hairStyle === 'curly') {
+    s += `<circle cx="165" cy="100" r="25" fill="${st.hairColor}"/>`;
+    s += `<circle cx="235" cy="100" r="25" fill="${st.hairColor}"/>`;
+    s += `<circle cx="200" cy="80" r="28" fill="${st.hairColor}"/>`;
+    s += `<circle cx="150" cy="140" r="20" fill="${st.hairColor}"/>`;
+    s += `<circle cx="250" cy="140" r="20" fill="${st.hairColor}"/>`;
+  } else if (st.hairStyle === 'bun') {
+    s += `<path d="M 145,140 Q 145,75 200,70 Q 255,75 255,140 Q 235,105 200,105 Q 165,105 145,140 Z" fill="${st.hairColor}"/>`;
+    s += `<circle cx="200" cy="60" r="32" fill="${st.hairColor}"/>`;
+  }
+
+  // Bottoms
+  if (st.top !== 'dress' && st.bottom !== 'none') {
+    if (st.bottom === 'pants') {
+      s += `<path d="${legs.left}" fill="${st.bottomColor}"/>`;
+      s += `<path d="${legs.right}" fill="${st.bottomColor}"/>`;
+    } else if (st.bottom === 'shorts') {
+      s += `<path d="M ${legs.lHO},400 L ${legs.lHI},400 L ${legs.lAI + 10},480 L ${legs.lAO - 5},480 Z" fill="${st.bottomColor}"/>`;
+      s += `<path d="M ${legs.rHI},400 L ${legs.rHO},400 L ${legs.rAO + 5},480 L ${legs.rAI - 10},480 Z" fill="${st.bottomColor}"/>`;
+    } else if (st.bottom === 'skirt') {
+      s += `<path d="M ${d.hl},400 L ${d.hl - 25},490 L ${d.hr + 25},490 L ${d.hr},400 Z" fill="${st.bottomColor}"/>`;
+    }
+  }
+
+  // Tops
+  if (st.top === 'dress') {
+    s += `<path d="M 180,240 L ${d.sl},250 Q ${(d.sl + d.wl) / 2 + 5},295 ${d.wl},340
+             Q ${(d.wl + d.hl) / 2 - 10},370 ${d.hl},400
+             L ${d.hl - 30},510 L ${d.hr + 30},510 L ${d.hr},400
+             Q ${(d.hr + d.wr) / 2 + 10},370 ${d.wr},340
+             Q ${(d.wr + d.sr) / 2 - 5},295 ${d.sr},250
+             L 220,240 Z" fill="${st.topColor}"/>`;
+  } else if (st.top === 'crop') {
+    s += `<path d="M 180,240 L ${d.sl},250 Q ${(d.sl + d.wl) / 2 + 5},295 ${d.wl},320 L ${d.wr},320 Q ${(d.wr + d.sr) / 2 - 5},295 ${d.sr},250 L 220,240 Z" fill="${st.topColor}"/>`;
+  } else if (st.top === 'tshirt' || st.top === 'tank' || st.top === 'hoodie') {
+    s += `<path d="${torsoPath(st.gender)}" fill="${st.topColor}"/>`;
+    if (st.top === 'tshirt') {
+      s += `<circle cx="${d.sl}" cy="265" r="18" fill="${st.topColor}"/>`;
+      s += `<circle cx="${d.sr}" cy="265" r="18" fill="${st.topColor}"/>`;
+    } else if (st.top === 'hoodie') {
+      s += `<path d="M ${d.sl + 10},255 L ${d.sl - 5},430" stroke="${st.topColor}" stroke-width="${armW + 4}" stroke-linecap="round" fill="none"/>`;
+      s += `<path d="M ${d.sr - 10},255 L ${d.sr + 5},430" stroke="${st.topColor}" stroke-width="${armW + 4}" stroke-linecap="round" fill="none"/>`;
+    }
+  }
+
+  // Accessori
+  if (st.accessories.includes('earrings')) {
+    s += `<circle cx="145" cy="158" r="5" fill="gold"/>`;
+    s += `<circle cx="255" cy="158" r="5" fill="gold"/>`;
+  }
+  if (st.accessories.includes('necklace')) {
+    s += `<path d="M 170,245 Q 200,265 230,245" stroke="gold" stroke-width="3" fill="none"/>`;
+    s += `<circle cx="200" cy="265" r="5" fill="gold"/>`;
+  }
+  if (st.accessories.includes('glasses')) {
+    s += `<circle cx="175" cy="130" r="16" fill="none" stroke="#333" stroke-width="2"/>`;
+    s += `<circle cx="225" cy="130" r="16" fill="none" stroke="#333" stroke-width="2"/>`;
+    s += `<line x1="191" y1="130" x2="209" y2="130" stroke="#333" stroke-width="2"/>`;
+  }
+
+  s += `</svg>`;
+  return s;
+}
+
+// ---------- CONTROLLI EDITOR ----------
+function optionGroup(label, options, currentValue, onChange) {
+  return `
+    <div class="control-group">
+      <label>${label}</label>
+      <div class="options">
+        ${options.map(o => `
+          <button class="option ${o.value === currentValue ? 'selected' : ''}"
+                  onclick="changeState('${onChange}', '${o.value}')">${o.label}</button>
+        `).join('')}
+      </div>
+    </div>`;
+}
+
+function swatchGroup(label, colors, currentValue, onChange) {
+  return `
+    <div class="control-group">
+      <label>${label}</label>
+      <div class="swatches">
+        ${colors.map(c => `
+          <button class="swatch ${c.value === currentValue ? 'selected' : ''}"
+                  style="background:${c.value}"
+                  title="${c.name}"
+                  onclick="changeState('${onChange}', '${c.value}')"></button>
+        `).join('')}
+      </div>
+    </div>`;
+}
+
+function renderTab() {
+  switch (currentTab) {
+    case 'corpo':
+      return `
+        ${optionGroup('Genere', [
+          { value: 'f', label: '♀ Femminile' },
+          { value: 'm', label: '♂ Maschile' },
+          { value: 'n', label: '⚧ Neutro' },
+        ], state.gender, 'gender')}
+        ${swatchGroup('Tono della pelle', SKIN_TONES, state.skin, 'skin')}
+      `;
+    case 'capelli':
+      return `
+        ${optionGroup('Stile', [
+          { value: 'short', label: 'Corti' },
+          { value: 'medium', label: 'Medi' },
+          { value: 'long', label: 'Lunghi' },
+          { value: 'curly', label: 'Ricci' },
+          { value: 'bun', label: 'Chignon' },
+          { value: 'bald', label: 'Calvo' },
+        ], state.hairStyle, 'hairStyle')}
+        ${swatchGroup('Colore', HAIR_COLORS, state.hairColor, 'hairColor')}
+      `;
+    case 'trucco':
+      return `
+        ${optionGroup('Forma occhi', [
+          { value: 'round', label: 'Tondi' },
+          { value: 'almond', label: 'A mandorla' },
+          { value: 'cat', label: 'Gatto' },
+        ], state.eyeStyle, 'eyeStyle')}
+        ${swatchGroup('Colore occhi', EYE_COLORS, state.eyeColor, 'eyeColor')}
+        ${optionGroup('Labbra', [
+          { value: 'true', label: 'Sì' },
+          { value: 'false', label: 'No' },
+        ], String(state.lips), 'lipsToggle')}
+        ${swatchGroup('Rossetto', LIP_COLORS, state.lipColor, 'lipColor')}
+        ${optionGroup('Blush', [
+          { value: 'true', label: 'Sì' },
+          { value: 'false', label: 'No' },
+        ], String(state.blush), 'blushToggle')}
+        ${optionGroup('Ombretto', [
+          { value: 'true', label: 'Sì' },
+          { value: 'false', label: 'No' },
+        ], String(state.eyeshadow), 'eyeshadowToggle')}
+        ${swatchGroup('Colore ombretto', EYESHADOW_COLORS, state.eyeshadowColor, 'eyeshadowColor')}
+      `;
+    case 'vestiti':
+      return `
+        ${optionGroup('Sopra', [
+          { value: 'tshirt', label: 'T-shirt' },
+          { value: 'tank', label: 'Canotta' },
+          { value: 'hoodie', label: 'Felpa' },
+          { value: 'crop', label: 'Crop top' },
+          { value: 'dress', label: 'Vestito' },
+        ], state.top, 'top')}
+        ${swatchGroup('Colore sopra', CLOTHING_COLORS, state.topColor, 'topColor')}
+        ${state.top === 'dress' ? '<p class="hint">Il vestito sostituisce gonna/pantaloni.</p>' : ''}
+        ${optionGroup('Sotto', [
+          { value: 'pants', label: 'Pantaloni' },
+          { value: 'shorts', label: 'Shorts' },
+          { value: 'skirt', label: 'Gonna' },
+          { value: 'none', label: 'Nessuno' },
+        ], state.bottom, 'bottom')}
+        ${swatchGroup('Colore sotto', CLOTHING_COLORS, state.bottomColor, 'bottomColor')}
+      `;
+    case 'accessori':
+      const accs = [
+        { value: 'earrings', label: 'Orecchini' },
+        { value: 'necklace', label: 'Collana' },
+        { value: 'glasses', label: 'Occhiali' },
+      ];
+      return `
+        <div class="control-group">
+          <label>Accessori</label>
+          <div class="options">
+            ${accs.map(a => `
+              <button class="option ${state.accessories.includes(a.value) ? 'selected' : ''}"
+                      onclick="toggleAccessory('${a.value}')">${a.label}</button>
+            `).join('')}
+          </div>
+        </div>
+        <p class="hint">Clicca per attivare/disattivare.</p>
+      `;
+  }
+  return '';
+}
+
+// ---------- AZIONI ----------
+function changeState(key, value) {
+  if (key === 'lipsToggle') { state.lips = value === 'true'; }
+  else if (key === 'blushToggle') { state.blush = value === 'true'; }
+  else if (key === 'eyeshadowToggle') { state.eyeshadow = value === 'true'; }
+  else { state[key] = value; }
+  updatePreview();
+  document.getElementById('tab-content').innerHTML = renderTab();
+}
+
+function toggleAccessory(val) {
+  const idx = state.accessories.indexOf(val);
+  if (idx >= 0) state.accessories.splice(idx, 1);
+  else state.accessories.push(val);
+  updatePreview();
+  document.getElementById('tab-content').innerHTML = renderTab();
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => {
+    if (b.textContent.toLowerCase() === tab) b.classList.add('active');
+  });
+  document.getElementById('tab-content').innerHTML = renderTab();
+}
+
+function updatePreview() {
+  const el = document.querySelector('.preview-card svg');
+  if (el) el.outerHTML = characterSVG(state);
+}
+
+function updateName(val) {
+  state.name = val;
+}
+
+// ---------- NAVIGAZIONE ----------
+function goToMenu() {
+  activeLevel = null;
+  document.getElementById('app').innerHTML = `
+    <div class="screen active">
+      <h1>Miriade</h1>
+      <p class="subtitle">Crea, trucca e vesti i tuoi personaggi</p>
+      <div class="menu-buttons">
+        <button onclick="newCharacter()">✨ Nuovo Personaggio</button>
+        <button class="secondary" onclick="goToCharacters()">👥 I miei Personaggi</button>
+        <button class="secondary" onclick="goToLevels()">🎯 Livelli</button>
+        <button class="secondary" onclick="goToEditor()">💄 Editor</button>
+      </div>
+    </div>
+  `;
+}
+
+function newCharacter() {
+  state = { ...DEFAULT_STATE, accessories: [], id: null, name: 'Nuovo' };
+  currentTab = 'corpo';
+  goToEditor();
+}
+
+function goToEditor() {
+  document.getElementById('app').innerHTML = `
+    <div class="screen active">
+      <div class="header-bar">
+        <button class="secondary" onclick="goToMenu()">← Menu</button>
+        <h2>Editor Personaggio</h2>
+        <div>
+          ${activeLevel ? `<button class="secondary" onclick="backToPlay()">🎯 Livello</button>` : ''}
+          <button onclick="saveCharacter()">💾 Salva</button>
+        </div>
+      </div>
+      <div class="editor-body">
+        <div class="editor-controls">
+          <div class="tabs">
+            ${['corpo', 'capelli', 'trucco', 'vestiti', 'accessori'].map(t => `
+              <button class="tab ${currentTab === t ? 'active' : ''}" onclick="setTab('${t}')">
+                ${t.charAt(0).toUpperCase() + t.slice(1)}
+              </button>
+            `).join('')}
+          </div>
+          <div id="tab-content">${renderTab()}</div>
+        </div>
+        <div class="editor-preview">
+          <div class="preview-card">
+            ${characterSVG(state)}
+            <input class="name-input" type="text" value="${state.name}"
+                   placeholder="Nome personaggio"
+                   oninput="updateName(this.value)" maxlength="20">
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveCharacter() {
+  const data = loadData();
+  if (state.id) {
+    const idx = data.characters.findIndex(c => c.id === state.id);
+    if (idx >= 0) data.characters[idx] = { ...state, accessories: [...state.accessories] };
+    else data.characters.push({ ...state, accessories: [...state.accessories] });
+  } else {
+    state.id = Date.now().toString();
+    data.characters.push({ ...state, accessories: [...state.accessories] });
+  }
+  saveData(data);
+  alert(`"${state.name}" salvato! ✨`);
+}
+
+function goToCharacters() {
+  const data = loadData();
+  const list = data.characters;
+  document.getElementById('app').innerHTML = `
+    <div class="screen active">
+      <div class="header-bar">
+        <button class="secondary" onclick="goToMenu()">← Menu</button>
+        <h2>I miei Personaggi (${list.length})</h2>
+        <button onclick="newCharacter()">+ Nuovo</button>
+      </div>
+      ${list.length === 0
+        ? '<p class="hint" style="text-align:center;margin-top:40px;">Nessun personaggio salvato. Creane uno!</p>'
+        : `<div class="char-list">
+            ${list.map(c => `
+              <div class="char-card">
+                <div>${characterSVG(c)}</div>
+                <div class="char-info">
+                  <div class="char-name">${c.name || 'Senza nome'}</div>
+                  <div class="char-desc">${c.gender === 'f' ? 'Femminile' : c.gender === 'm' ? 'Maschile' : 'Neutro'} · ${c.hairStyle}</div>
+                </div>
+                <button class="secondary" onclick="loadCharacter('${c.id}')">Modifica</button>
+                <button class="secondary" onclick="deleteCharacter('${c.id}')">🗑</button>
+              </div>
+            `).join('')}
+          </div>`}
+    </div>
+  `;
+}
+
+function loadCharacter(id) {
+  const data = loadData();
+  const c = data.characters.find(x => x.id === id);
+  if (!c) return;
+  state = { ...c, accessories: [...(c.accessories || [])] };
+  currentTab = 'corpo';
+  goToEditor();
+}
+
+function deleteCharacter(id) {
+  if (!confirm('Eliminare questo personaggio?')) return;
+  const data = loadData();
+  data.characters = data.characters.filter(c => c.id !== id);
+  saveData(data);
+  goToCharacters();
+}
+
+function goToLevels() {
+  activeLevel = null;
+  const data = loadData();
+  const progress = data.progress || {};
+
+  // Raggruppa per mondo
+  const worlds = {};
+  LEVELS.forEach(l => {
+    if (!worlds[l.world]) worlds[l.world] = { name: l.worldName, levels: [] };
+    worlds[l.world].levels.push(l);
+  });
+
+  document.getElementById('app').innerHTML = `
+    <div class="screen active">
+      <div class="header-bar">
+        <button class="secondary" onclick="goToMenu()">← Menu</button>
+        <h2>🎯 Livelli</h2>
+        <button class="secondary" onclick="goToEditor()">Modifica personaggio</button>
+      </div>
+      <div class="worlds">
+        ${Object.entries(worlds).map(([wid, w]) => `
+          <div class="world">
+            <h3>${w.name}</h3>
+            <div class="sublevels">
+              ${w.levels.map(l => {
+                const done = progress[l.id];
+                return `
+                  <button class="sublevel ${done ? 'done' : ''}" onclick="goToPlay('${l.id}')">
+                    <span class="lvl-name">${done ? '✅ ' : ''}${l.name}</span>
+                    <span class="lvl-status">${done ? 'Completato' : 'Da giocare'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function checkObjective(obj, st) {
+  const val = st[obj.key];
+  if (Array.isArray(val)) return val.includes(obj.value);
+  return val === obj.value;
+}
+
+function goToPlay(levelId) {
+  activeLevel = levelId;
+  playLevel(levelId);
+}
+
+function playLevel(levelId) {
+  const level = LEVELS.find(l => l.id === levelId);
+  if (!level) return;
+
+  const data = loadData();
+  const progress = data.progress || {};
+  const completed = level.objectives.every(o => checkObjective(o, state));
+
+  if (completed && !progress[levelId]) {
+    progress[levelId] = true;
+    saveData({ ...data, progress });
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="screen active">
+      <div class="header-bar">
+        <button class="secondary" onclick="goToLevels()">← Livelli</button>
+        <h2>${level.worldName} · ${level.name}</h2>
+        <button class="secondary" onclick="goToEditor()">✏️ Modifica</button>
+      </div>
+      <div class="play-body">
+        <div class="play-character">${characterSVG(state)}</div>
+        <div>
+          <h3>Obiettivi</h3>
+          ${level.objectives.map(o => {
+            const ok = checkObjective(o, state);
+            return `<div class="objective ${ok ? 'done' : ''}">${ok ? '✅' : '⬜'} ${o.label}</div>`;
+          }).join('')}
+          ${completed
+            ? '<div class="success">🎉 Livello completato!</div>'
+            : '<p class="hint">Modifica il personaggio nell\'editor per completare gli obiettivi.</p>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function backToPlay() {
+  if (activeLevel) playLevel(activeLevel);
+  else goToLevels();
+}
+
+// ---------- AVVIO ----------
+goToMenu();
+</script>
+</body>
+</html>
